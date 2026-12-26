@@ -52,7 +52,7 @@ def run_question(item: dict) -> dict:
         "support_rate": result["support_rate"],
         "rewrite_count": result["rewrite_count"],
         "verdict": result["verdict"],
-        "output_file": str(output_path),
+        "output_file": str(output_path.relative_to(ROOT.parent)),
     }
 
     print(

@@ -10,7 +10,7 @@
     "support_rate": 1.0,
     "rewrite_count": 0,
     "verdict": "pass",
-    "output_file": "/Users/vaibhav/Vaibhav's Projects/Agentic AI Projects/Day 01 - Deep Research Agent/eval/results/agent/finance-01.md"
+    "output_file": "eval/results/agent/finance-01.md"
   },
   {
     "id": "finance-02",
@@ -23,7 +23,7 @@
     "support_rate": 1.0,
     "rewrite_count": 0,
     "verdict": "pass",
-    "output_file": "/Users/vaibhav/Vaibhav's Projects/Agentic AI Projects/Day 01 - Deep Research Agent/eval/results/agent/finance-02.md"
+    "output_file": "eval/results/agent/finance-02.md"
   },
   {
     "id": "finance-03",
@@ -36,7 +36,7 @@
     "support_rate": 1.0,
     "rewrite_count": 0,
     "verdict": "pass",
-    "output_file": "/Users/vaibhav/Vaibhav's Projects/Agentic AI Projects/Day 01 - Deep Research Agent/eval/results/agent/finance-03.md"
+    "output_file": "eval/results/agent/finance-03.md"
   },
   {
     "id": "finance-04",
@@ -49,7 +49,7 @@
     "support_rate": 1.0,
     "rewrite_count": 0,
     "verdict": "pass",
-    "output_file": "/Users/vaibhav/Vaibhav's Projects/Agentic AI Projects/Day 01 - Deep Research Agent/eval/results/agent/finance-04.md"
+    "output_file": "eval/results/agent/finance-04.md"
   },
   {
     "id": "finance-05",
@@ -62,7 +62,7 @@
     "support_rate": 1.0,
     "rewrite_count": 0,
     "verdict": "pass",
-    "output_file": "/Users/vaibhav/Vaibhav's Projects/Agentic AI Projects/Day 01 - Deep Research Agent/eval/results/agent/finance-05.md"
+    "output_file": "eval/results/agent/finance-05.md"
   },
   {
     "id": "software-01",
@@ -75,7 +75,7 @@
     "support_rate": 1.0,
     "rewrite_count": 0,
     "verdict": "pass",
-    "output_file": "/Users/vaibhav/Vaibhav's Projects/Agentic AI Projects/Day 01 - Deep Research Agent/eval/results/agent/software-01.md"
+    "output_file": "eval/results/agent/software-01.md"
   },
   {
     "id": "software-02",
@@ -88,7 +88,7 @@
     "support_rate": 1.0,
     "rewrite_count": 0,
     "verdict": "pass",
-    "output_file": "/Users/vaibhav/Vaibhav's Projects/Agentic AI Projects/Day 01 - Deep Research Agent/eval/results/agent/software-02.md"
+    "output_file": "eval/results/agent/software-02.md"
   },
   {
     "id": "software-03",
@@ -101,7 +101,7 @@
     "support_rate": 1.0,
     "rewrite_count": 0,
     "verdict": "pass",
-    "output_file": "/Users/vaibhav/Vaibhav's Projects/Agentic AI Projects/Day 01 - Deep Research Agent/eval/results/agent/software-03.md"
+    "output_file": "eval/results/agent/software-03.md"
   },
   {
     "id": "software-04",
@@ -114,7 +114,7 @@
     "support_rate": 0.8,
     "rewrite_count": 1,
     "verdict": "fail",
-    "output_file": "/Users/vaibhav/Vaibhav's Projects/Agentic AI Projects/Day 01 - Deep Research Agent/eval/results/agent/software-04.md"
+    "output_file": "eval/results/agent/software-04.md"
   },
   {
     "id": "software-05",
@@ -127,7 +127,7 @@
     "support_rate": 1.0,
     "rewrite_count": 1,
     "verdict": "pass",
-    "output_file": "/Users/vaibhav/Vaibhav's Projects/Agentic AI Projects/Day 01 - Deep Research Agent/eval/results/agent/software-05.md"
+    "output_file": "eval/results/agent/software-05.md"
   },
   {
     "id": "healthcare-01",
@@ -140,7 +140,7 @@
     "support_rate": 1.0,
     "rewrite_count": 0,
     "verdict": "pass",
-    "output_file": "/Users/vaibhav/Vaibhav's Projects/Agentic AI Projects/Day 01 - Deep Research Agent/eval/results/agent/healthcare-01.md"
+    "output_file": "eval/results/agent/healthcare-01.md"
   },
   {
     "id": "healthcare-02",
@@ -153,6 +153,45 @@
     "support_rate": 1.0,
     "rewrite_count": 0,
     "verdict": "pass",
-    "output_file": "/Users/vaibhav/Vaibhav's Projects/Agentic AI Projects/Day 01 - Deep Research Agent/eval/results/agent/healthcare-02.md"
+    "output_file": "eval/results/agent/healthcare-02.md"
+  },
+  {
+    "id": "healthcare-03",
+    "domain": "healthcare",
+    "question": "What evidence exists that ambient AI documentation reduces clinician workload?",
+    "latency_seconds": 69.6,
+    "research_rounds": 2,
+    "sources": 13,
+    "citation_coverage": 1.0,
+    "support_rate": 1.0,
+    "rewrite_count": 0,
+    "verdict": "pass",
+    "output_file": "eval/results/agent/healthcare-03.md"
+  },
+  {
+    "id": "healthcare-04",
+    "domain": "healthcare",
+    "question": "What privacy and security risks arise from using generative AI with patient data?",
+    "latency_seconds": 69.54,
+    "research_rounds": 2,
+    "sources": 18,
+    "citation_coverage": 1.0,
+    "support_rate": 1.0,
+    "rewrite_count": 0,
+    "verdict": "pass",
+    "output_file": "eval/results/agent/healthcare-04.md"
+  },
+  {
+    "id": "healthcare-05",
+    "domain": "healthcare",
+    "question": "What are the current limitations of AI agents in clinical decision support?",
+    "latency_seconds": 60.06,
+    "research_rounds": 2,
+    "sources": 18,
+    "citation_coverage": 1.0,
+    "support_rate": 1.0,
+    "rewrite_count": 0,
+    "verdict": "pass",
+    "output_file": "eval/results/agent/healthcare-05.md"
   }
 ]

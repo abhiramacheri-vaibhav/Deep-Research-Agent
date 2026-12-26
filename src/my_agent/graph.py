@@ -1,5 +1,5 @@
 from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.constants import Send
+from langgraph.types import Send
 from langgraph.graph import END, START, StateGraph
 
 from my_agent.planner import planner

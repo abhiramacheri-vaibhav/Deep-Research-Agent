@@ -1,0 +1,20 @@
+{
+  "agent": {
+    "questions": 15,
+    "average_latency_seconds": 92.10066666666667,
+    "average_sources": 14.666666666666666,
+    "verifier_recorded_citation_coverage": 1.0,
+    "sampled_citation_support_rate": 0.9866666666666667,
+    "average_rewrites": 0.13333333333333333,
+    "quality_rating": 3.933333333333333
+  },
+  "baseline": {
+    "questions": 15,
+    "average_latency_seconds": 4.061333333333334,
+    "reports_with_inline_citations": 0,
+    "citation_coverage": null,
+    "broken_citation_rate": null,
+    "average_sources": 5,
+    "quality_rating": 2.8
+  }
+}

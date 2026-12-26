@@ -82,11 +82,11 @@ def main() -> None:
                 agent,
                 "sources",
             ),
-            "citation_coverage": average(
+            "verifier_recorded_citation_coverage": average(
                 agent,
                 "citation_coverage",
             ),
-            "support_rate": average(
+            "sampled_citation_support_rate": average(
                 agent,
                 "support_rate",
             ),
@@ -102,14 +102,12 @@ def main() -> None:
                 baseline,
                 "latency_seconds",
             ),
-            "citation_coverage": average(
-                baseline,
-                "citation_coverage",
+            "reports_with_inline_citations": sum(
+                record.get("inline_citations", 0) > 0
+                for record in baseline
             ),
-            "broken_citation_rate": average(
-                baseline,
-                "broken_citation_rate",
-            ),
+            "citation_coverage": None,
+            "broken_citation_rate": None,
             "average_sources": average(
                 baseline,
                 "sources",

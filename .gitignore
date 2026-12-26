@@ -10,3 +10,6 @@ __pycache__/
 
 # Generated evaluation outputs
 eval/results/
+
+# Generated blind-evaluation responses
+eval/blind/*.md

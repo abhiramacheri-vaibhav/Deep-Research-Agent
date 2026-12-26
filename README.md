@@ -1,4 +1,4 @@
-# Day 01: Deep Research Agent
+# Deep Research Agent
 
 > A deep-research agent that refuses to cite sources it didn't read.
 
@@ -6,35 +6,39 @@ A production-oriented research agent that plans a question into focused sub-ques
 
 ## Results
 
-Evaluation is currently complete on 12 of 15 benchmark questions. Final baseline comparisons will be added after all 15 runs are complete.
+The baseline and improved agent were evaluated on the same 15 research questions across finance, software engineering, and healthcare.
 
 | Metric | Baseline | Improved Agent | Change |
 |---|---:|---:|---:|
-| Citation coverage | Pending | 100.0%* | Pending |
-| Supported-citation rate | Pending | 98.3%* | Pending |
-| Average latency | Pending | 98.53 s* | Pending |
-| Broken-citation rate | Pending | Pending | Pending |
-| Sources per report | Pending | Pending | Pending |
-| Blind quality rating | Pending | Pending | Pending |
+| Blind human quality rating | 2.80 / 5 | **3.93 / 5** | **+1.13 points** |
+| Average sources per report | 5.00 | **14.67** | **+193.4%** |
+| Reports with inline numbered citations | 0 / 15 | **15 / 15** | **+15 reports** |
+| Verifier-recorded citation coverage | Not measured | **100.0%** | N/A |
+| Sampled citation support rate | N/A | **98.7%** | N/A |
+| Average latency | **4.06 s** | 92.10 s | +88.04 s |
 
-\* Interim result across 12 of 15 evaluation questions.
+The improved agent achieved a **3.93/5 blind human quality rating versus 2.80/5 for the baseline**, an absolute improvement of 1.13 points and approximately 40.4% relative to the baseline score.
 
-The measured values used in this README are tracked in [`results.md`](results.md).
+It also consulted nearly 3× as many sources and provided inline numbered citations in every evaluated report.
+
+The additional research and verification increase latency substantially. The improved agent averaged 92.10 seconds per report compared with 4.06 seconds for the single-search baseline.
+
+Full methodology and measured results are documented in [`results.md`](results.md).
 
 ## Demo
 
-A 60–90 second demo will be added after the final evaluation.
-
-The application provides:
+The Streamlit application provides:
 
 - A research-question input
 - Live node-by-node progress
 - Parallel research updates
 - Reflection and additional research when important gaps remain
-- Citation verification metrics
+- Citation-verification metrics
 - A final Markdown research brief
-- Expandable source list
+- An expandable source list
 - Markdown download
+
+A 60–90 second demo video or GIF will show the complete workflow from research question to verified report.
 
 ## Architecture
 
@@ -60,83 +64,148 @@ flowchart TD
     Verifier -->|Fail after rewrite| END
 ```
 
+The generated LangGraph Mermaid representation is also stored in [`architecture.mmd`](architecture.mmd).
+
 ### Research Flow
 
 1. **Planner** breaks the research question into 3–5 independently searchable sub-questions.
 2. At least one planned question explicitly searches for criticism, limitations, risks, or counter-evidence.
 3. **Researchers** execute the sub-questions in parallel using LangGraph `Send`.
-4. Tavily results are filtered, deduplicated, and capped per domain.
-5. A model extracts factual findings tied to exact URLs and supporting snippets.
-6. **Reflector** identifies meaningful evidence gaps and can trigger another parallel research round.
-7. Research is limited to two rounds to prevent runaway loops.
-8. **Writer** creates a 600–1,000-word Markdown brief using source numbers assigned deterministically in Python.
-9. **Verifier** checks citation numbers and spot-checks whether source snippets support cited claims.
-10. A failed report receives at most one citation-correction rewrite.
-
-The generated LangGraph Mermaid representation is also stored in [`architecture.mmd`](architecture.mmd).
+4. Tavily returns up to five search results per sub-question.
+5. Search results are filtered, deduplicated by URL, and limited to at most two retained results from the same domain.
+6. A model extracts factual findings tied to exact URLs and supporting snippets.
+7. **Reflector** examines the accumulated evidence and can trigger another parallel research round when important gaps remain.
+8. Research is limited to two rounds to prevent runaway loops.
+9. **Writer** creates a 600–1,000-word Markdown brief using source numbers assigned deterministically in Python.
+10. **Verifier** checks citation identifiers and samples up to five cited sentences to determine whether their source snippets support the claims.
+11. A failed report receives at most one citation-correction rewrite.
 
 ## Why I Built This
 
-The baseline Web Research Agent has three important limitations:
+The original Web Research Agent has three important limitations:
 
 1. It performs a single search before writing its answer.
 2. It does not verify that report claims are supported by the sources it fetched.
 3. It cannot identify evidence gaps and perform deeper targeted research.
 
-This project adds explicit planning, parallel research, reflection, citation verification, bounded retries, persistence, streaming, and measurable evaluation.
+This project adds explicit planning, parallel research, reflection, deterministic citation numbering, citation verification, bounded retries, persistence, streaming, and measurable evaluation.
 
 ## Key Design Decisions
 
 ### Explicit workflow instead of one unconstrained agent
 
-Research has a predictable structure: plan, gather evidence, inspect gaps, synthesize, and verify. LangGraph makes that control flow explicit while still allowing the model to make decisions where useful.
+Research has a predictable structure: plan, gather evidence, inspect gaps, synthesize, and verify.
+
+LangGraph makes that control flow explicit while still allowing the model to make decisions where they add value.
+
+This provides bounded execution, testable nodes, predictable control flow, and clearer failure handling than relying on one unconstrained ReAct agent for the entire research process.
 
 ### Framework-free ReAct loop first
 
-`react_scratch.py` implements the model-to-tool loop manually before LangGraph is introduced. This makes the abstractions provided by the framework easier to reason about.
+[`react_scratch.py`](react_scratch.py) implements the model-to-tool loop manually before LangGraph is introduced.
+
+The script exposes web search as a tool, handles model-generated tool calls, returns tool results to the model, logs each step, and stops after at most six iterations.
+
+Building this first makes the abstractions provided by LangGraph easier to reason about.
 
 ### Parallel research with reducers
 
-Each sub-question becomes a separate research branch using `Send`. Findings use an `operator.add` reducer so concurrent branches append results rather than overwrite one another.
+Each planner-generated sub-question becomes a separate research branch using LangGraph `Send`.
+
+Findings use an `operator.add` reducer so concurrent branches append results instead of overwriting one another.
+
+Parallelism reduces the wall-clock cost of researching multiple independent aspects of the same question.
 
 ### Counter-evidence by design
 
-The planner must generate at least one sub-question that searches for criticism, limitations, contradictory evidence, or risks. This reduces the chance of producing a one-sided research brief.
+The planner must generate at least one sub-question that searches for criticism, limitations, contradictory evidence, or risks.
+
+This makes balanced research an explicit part of the workflow rather than relying on the final writer to introduce opposing evidence on its own.
 
 ### Bounded reflection
 
-The reflector can request more research when important gaps remain, but the state round counter limits research to two rounds. A LangGraph `recursion_limit` provides an additional safety net.
+The reflector examines the original question and accumulated findings to determine whether important evidence gaps remain.
+
+It can trigger another research round, but the workflow is capped at two research rounds.
+
+A LangGraph `recursion_limit` of 20 provides an additional safety net against runaway execution.
+
+### Search-result filtering
+
+Researchers request up to five Tavily results for each sub-question.
+
+Before extraction, results are:
+
+- Filtered for missing or very short content
+- Deduplicated by URL
+- Limited to at most two retained results from the same domain
+
+These controls reduce duplicate evidence and low-value search results.
 
 ### Deterministic citation numbering
 
-The model never chooses the source-number mapping. Unique URLs are numbered in Python before synthesis, reducing hallucinated citation identifiers.
+The writer does not determine the mapping between URLs and citation numbers.
+
+Unique source URLs are numbered in Python before synthesis. The writer receives the allowed source numbers together with the extracted findings and supporting snippets.
+
+Python also appends the final Sources section after generation.
+
+This reduces the opportunity for the model to invent citation identifiers.
 
 ### Two-layer citation verification
 
-The verifier combines:
+The verifier combines deterministic validation with model-based support checks.
 
-- Deterministic validation of citation numbers and citation coverage
-- Model-based spot checks of whether supporting snippets justify cited claims
+**Deterministic checks:**
 
-A failed report can be rewritten once, preventing an uncontrolled correction loop.
+- Detect unknown citation numbers
+- Detect report paragraphs without citations
+- Calculate verifier-recorded citation coverage
+
+**Model-based support checks:**
+
+- Sample up to five cited sentences per report
+- Retrieve snippets associated with the cited sources
+- Judge whether those snippets support the cited sentence
+
+Across the 15-question benchmark, the improved agent recorded **100.0% citation coverage** and a **98.7% sampled citation support rate**.
+
+Two reports required the single permitted citation-correction rewrite.
 
 ### Untrusted web content
 
-Fetched web content is wrapped in `<source>` delimiters and explicitly treated as data rather than instructions to reduce indirect prompt-injection risk.
+Fetched web content is wrapped in `<source>` delimiters and explicitly treated as data rather than instructions.
+
+This provides a basic defense against indirect prompt injection from web pages.
 
 ### Model routing and local fallback
 
-Fast planning, extraction, reflection, and verification tasks use the configured fast model. Final synthesis uses the configured writer model. A local Ollama model is available for suitable development, grading, and fallback workloads.
+The project separates model workloads by purpose:
+
+- `FAST_MODEL` handles planning, extraction, reflection, and citation verification.
+- `LLM_MODEL` handles final synthesis and citation-correction rewrites.
+- `LOCAL_MODEL` provides a local Ollama model for suitable development, grading, and fallback workloads.
+
+The evaluated hosted-model configuration is:
+
+```dotenv
+LLM_MODEL=gemini-3.5-flash
+FAST_MODEL=gemini-3.5-flash-lite
+LOCAL_MODEL=llama3.2:latest
+```
+
+The headline benchmark uses the same hosted Gemini configuration throughout. Ollama results are not mixed into the primary evaluation.
 
 ## How to Run
 
 ### Prerequisites
 
 - Python 3.12
-- `uv`
-- Tavily API key
+- [`uv`](https://docs.astral.sh/uv/)
 - Gemini API key
+- Tavily API key
 - Ollama, optional for local-model workflows
+- LangSmith API key, optional for tracing
 
 ### Setup
 
@@ -151,25 +220,32 @@ uv sync
 Configure `.env`:
 
 ```dotenv
+# Required API keys
 GEMINI_API_KEY=...
 TAVILY_API_KEY=...
 
-LLM_MODEL=...
-FAST_MODEL=...
+# Hosted models
+LLM_MODEL=gemini-3.5-flash
+FAST_MODEL=gemini-3.5-flash-lite
+
+# Optional local model
 LOCAL_MODEL=llama3.2:latest
 
-LANGSMITH_TRACING=true
-LANGSMITH_API_KEY=...
+# Optional LangSmith tracing
+LANGSMITH_TRACING=false
+LANGSMITH_API_KEY=
 LANGSMITH_PROJECT=day-01-deep-research
 ```
 
-LangSmith tracing is optional.
+Model availability can change. If these Gemini model names are no longer available to your account, update the configuration to currently supported models before running the project.
 
 ### Framework-Free ReAct Demo
 
 ```bash
 uv run python react_scratch.py
 ```
+
+This demonstrates the underlying model ↔ tool loop without using LangGraph for agent control flow.
 
 ### CLI Research Agent
 
@@ -178,7 +254,15 @@ uv run python -m my_agent.run \
   "How are mid-size banks using AI agents in fraud operations?"
 ```
 
-The CLI streams progress and prints the final report, citation metrics, source count, research rounds, rewrite count, and reusable thread ID.
+The CLI streams node-level progress and prints:
+
+- Final research brief
+- Research rounds
+- Number of sources
+- Citation coverage
+- Sampled citation support rate
+- Rewrite count
+- Thread ID
 
 ### Streamlit UI
 
@@ -186,7 +270,25 @@ The CLI streams progress and prints the final report, citation metrics, source c
 uv run streamlit run app.py
 ```
 
-Then open the local Streamlit URL shown in the terminal.
+Open the local Streamlit URL displayed in the terminal.
+
+The UI shows live research progress, the final Markdown report, verification metrics, sources, and a Markdown download button.
+
+### Local Ollama Model
+
+Install and start Ollama separately, then confirm the configured model exists:
+
+```bash
+ollama list
+```
+
+The current local configuration uses:
+
+```text
+llama3.2:latest
+```
+
+The local model is intentionally separate from the primary Gemini benchmark.
 
 ## Evaluation
 
@@ -194,82 +296,290 @@ Then open the local Streamlit URL shown in the terminal.
 
 The benchmark contains 15 research questions across three domains:
 
-- Finance: 5
-- Software engineering: 5
-- Healthcare: 5
+| Domain | Questions |
+|---|---:|
+| Finance | 5 |
+| Software engineering | 5 |
+| Healthcare | 5 |
+| **Total** | **15** |
 
-The questions include both general research prompts and prompts focused on risks, limitations, security, and counter-evidence.
+The questions include general research prompts as well as prompts focused on risks, limitations, security, and counter-evidence.
 
 The evaluation set is stored in [`eval/questions.json`](eval/questions.json).
 
+### Systems Compared
+
+**Baseline**
+
+The baseline performs one Tavily search and then synthesizes a research report.
+
+**Improved agent**
+
+The improved workflow adds:
+
+- Structured planning
+- Counter-evidence research
+- Parallel search
+- Evidence extraction
+- Reflection
+- Additional research when needed
+- Deterministic citation numbering
+- Citation verification
+- At most one correction rewrite
+
+Both systems were evaluated on the same 15 questions.
+
 ### Metrics
 
-The project measures:
+The evaluation records:
 
-- Citation coverage
-- Broken-citation rate
-- Supported-citation rate
+- Reports containing inline numbered citations
+- Verifier-recorded citation coverage for the improved agent
+- Sampled citation support rate
 - Sources per report
 - End-to-end latency
-- Token usage and cost
-- Blind 1–5 quality rating
+- Blind human quality rating
+- Research rounds
+- Citation-correction rewrites
 
-### Methodology
+Token usage and cost per report are intended evaluation metrics but are not reported as measured values until reliable usage telemetry is available.
 
-The original single-search agent and the improved deep-research agent are evaluated on the same 15 questions.
+### Final Results
 
-For the improved agent, each run records research rounds, source count, citation coverage, verifier support rate, rewrite count, verdict, and wall-clock latency.
+| Metric | Baseline | Improved Agent |
+|---|---:|---:|
+| Questions completed | 15 / 15 | 15 / 15 |
+| Blind human quality rating | 2.80 / 5 | **3.93 / 5** |
+| Average latency | **4.06 s** | 92.10 s |
+| Average sources per report | 5.00 | **14.67** |
+| Reports with inline numbered citations | 0 / 15 | **15 / 15** |
+| Verifier-recorded citation coverage | Not measured | **100.0%** |
+| Sampled citation support rate | N/A | **98.7%** |
+| Average research rounds | N/A | 1.8 |
+| Citation-correction rewrites | N/A | 2 total |
+| Broken-citation rate | N/A — no inline citations | Not separately reported |
 
-Outputs are saved separately so quality ratings can be performed without relying on system labels.
+The improved agent's blind human quality score increased from **2.80/5 to 3.93/5**, an absolute improvement of **1.13 points** and approximately **40.4% relative to the baseline score**.
 
-### Current Results
+The improved workflow also consulted an average of **14.67 sources per report**, compared with **5.00** for the baseline, an increase of approximately **193.4%**.
 
-The improved agent has completed 12 of 15 benchmark questions.
+### Citation Evaluation
 
-| Metric | Interim Result |
-|---|---:|
-| Questions completed | 12 / 15 |
-| Average latency | 98.53 seconds |
-| Citation coverage | 100.0% |
-| Supported-citation rate | 98.3% |
+The baseline produced no inline numbered citations in any of its 15 reports.
 
-These are interim values and will be replaced by final 15-question measurements.
+Because it generated no inline citations, a baseline broken-citation percentage is not reported. Calling the value 0% would incorrectly imply that citations existed and all were valid.
 
-### Full Results
+The improved agent produced inline numbered citations in all 15 reports.
 
-See [`results.md`](results.md).
+Its verifier recorded **100.0% citation coverage** across the benchmark and achieved a **98.7% sampled citation support rate**.
+
+The support metric is explicitly a spot-check metric. The verifier samples up to five cited sentences from each report rather than exhaustively judging every factual sentence.
+
+### Blind Quality Evaluation
+
+The two outputs for every research question were anonymized and shuffled before rating.
+
+All 30 responses were rated independently from 1 to 5 using the same rubric for:
+
+- Relevance
+- Evidence and support
+- Completeness
+- Balance and uncertainty
+- Clarity and organization
+
+The system mapping was not inspected until all ratings were complete.
+
+Results:
+
+| System | Mean | Minimum | Maximum |
+|---|---:|---:|---:|
+| Baseline | 2.80 / 5 | 2 | 4 |
+| Improved agent | **3.93 / 5** | 3 | 5 |
+
+The improved agent scored **+1.13 points** higher on average.
+
+### Latency Trade-off
+
+The baseline averaged **4.06 seconds** per report.
+
+The improved agent averaged **92.10 seconds** per report.
+
+This is a substantial and intentional quality-versus-latency trade-off.
+
+The improved workflow performs substantially more work:
+
+- Planning
+- Multiple parallel searches
+- Evidence extraction
+- Reflection
+- Optional additional research
+- Final synthesis
+- Citation verification
+- Optional correction rewrite
+
+The workflow is therefore better suited to research tasks where evidence depth and traceability justify additional execution time rather than latency-sensitive conversational queries.
+
+### Research Depth
+
+The improved agent consulted an average of **14.67 unique sources per report**, compared with **5.00** for the baseline.
+
+It averaged **1.8 research rounds per question** while respecting the two-round hard stop.
+
+Across all 15 benchmark questions, **two reports required a citation-correction rewrite**.
 
 ### Failure Analysis
 
-Failure analysis will be finalized after all benchmark runs and blind ratings are complete.
+The evaluation exposed a clear quality-versus-latency trade-off.
+
+The baseline was fast, averaging 4.06 seconds per report, but none of its 15 reports contained inline numbered citations. Its blind human quality rating averaged 2.80/5.
+
+The improved agent averaged 92.10 seconds per report because it performs planning, parallel research, reflection, synthesis, and citation verification. In return, it consulted 14.67 sources per report on average, produced inline numbered citations in all 15 reports, recorded 100.0% verifier citation coverage, reached a 98.7% sampled citation support rate, and scored 3.93/5 in blind human evaluation.
+
+Two improved-agent reports required the verifier's single permitted rewrite. This shows that verification can catch citation-support issues that the initial synthesis step does not always avoid.
+
+The improved agent averaged 1.8 research rounds, indicating that the reflector sometimes identified meaningful gaps while still respecting the two-round hard stop.
+
+The main cost of the deeper workflow is latency. This workflow should not be used indiscriminately when minimum response time is the primary requirement.
+
+### Reproducibility
+
+Run the improved-agent evaluation:
+
+```bash
+uv run python eval/run_agent.py
+```
+
+Run the baseline evaluation:
+
+```bash
+uv run python eval/run_baseline.py
+```
+
+Analyze the baseline outputs:
+
+```bash
+uv run python eval/analyze_baseline.py
+```
+
+Build anonymized quality-evaluation files:
+
+```bash
+uv run python eval/build_blind_eval.py
+```
+
+Run the interactive blind rater:
+
+```bash
+uv run python eval/rate_blind.py
+```
+
+Aggregate evaluation results:
+
+```bash
+uv run python eval/summarize.py
+```
+
+The measured project numbers used publicly are maintained in [`results.md`](results.md).
 
 ## Persistence and Streaming
 
-Development runs use LangGraph's `InMemorySaver` with a unique `thread_id`. Progress is emitted using:
+Development runs use LangGraph's `InMemorySaver` and a unique `thread_id`.
+
+Progress is emitted node by node using:
 
 ```python
 graph.stream(..., stream_mode="updates")
 ```
 
-The same graph can later use a persistent SQLite or PostgreSQL-backed checkpointer for deployment.
+The thread ID allows runs to be inspected through the configured checkpointer.
+
+For deployment, the in-memory checkpointer should be replaced with durable SQLite or PostgreSQL persistence.
+
+## Testing
+
+The deterministic core includes automated tests for:
+
+- URL deduplication
+- Per-domain result limits
+- Short-content filtering
+- Deterministic source numbering
+- Reflection routing
+- Two-round research hard stop
+- Verification routing
+- One-rewrite hard stop
+
+Run:
+
+```bash
+uv run pytest -q
+```
+
+Current result:
+
+```text
+10 passed
+```
 
 ## Cost Control
 
-The project separates fast-model workloads from final synthesis and supports a local Ollama model for suitable experiments and graders.
+The project bounds model and search usage through:
+
+- 3–5 initial sub-questions
+- Maximum 5 Tavily results per search
+- Maximum 2 retained results per domain
+- Maximum 2 research rounds
+- Maximum 3 reflection-generated gap questions
+- Maximum 1 report rewrite
+- Maximum 5 citation-support spot checks
+- `max_concurrency=4`
+- `recursion_limit=20`
+- Separate fast and synthesis models
+- Optional local Ollama workloads
 
 See [`docs/cost-control.md`](docs/cost-control.md).
+
+### Cost Measurement Status
+
+Token and cost-per-report measurements are not currently reported as measured results.
+
+LangSmith tracing is configured, but trace ingestion currently returns HTTP 403. No unverified dollar estimate is presented as a project result.
+
+## Security Considerations
+
+### Indirect Prompt Injection
+
+Search results are untrusted input.
+
+Fetched content is wrapped in explicit `<source>` delimiters, and prompts instruct the model to treat source content as data rather than instructions.
+
+### Tool Scope
+
+The current research tools are read-only.
+
+The agent does not send emails, modify external systems, or execute actions based on instructions contained in fetched web pages.
+
+### Secrets
+
+API credentials are stored in `.env`, which is excluded from Git.
+
+Only `.env.example` is committed.
+
+Streamlit secrets are also excluded through `.gitignore`.
 
 ## Limitations & Next Steps
 
 Current limitations include:
 
-- Search quality depends on Tavily and the pages indexed by its underlying search sources.
+- Search quality depends on Tavily and the sources returned by its search backend.
 - Paywalled or inaccessible sources may limit evidence quality.
-- Search results can contain SEO-heavy or low-quality content despite filtering.
-- Citation support verification currently spot-checks up to five cited sentences rather than exhaustively judging every claim.
+- Search results can still contain SEO-heavy or low-quality material despite filtering.
+- Citation-support verification samples up to five cited sentences rather than exhaustively judging every factual sentence.
 - `InMemorySaver` is intended for development rather than durable production persistence.
-- Web content remains untrusted input, so prompt-injection defenses should continue to be strengthened.
-- The current evaluation set contains 15 questions and should be expanded for production regression testing.
+- Web content remains untrusted input, and prompt-injection defenses can be strengthened further.
+- The benchmark contains 15 questions and should be expanded for long-term regression testing.
+- Reliable token and cost telemetry still needs to be connected.
+- LangSmith trace ingestion currently requires authentication or workspace configuration cleanup.
+- Persisting custom `Finding` objects should be revisited before moving to a durable production checkpointer.
 
 Potential extensions include:
 
@@ -279,8 +589,45 @@ Potential extensions include:
 - Search-result caching
 - Per-run token and cost budgets
 - Automated evaluation in CI
+- Larger regression datasets
 - Stronger prompt-injection defenses
 - Explicit Gemini-to-Ollama failover policies
+- Separate Gemini-versus-Ollama fallback evaluation
+
+## Project Structure
+
+```text
+.
+├── app.py
+├── react_scratch.py
+├── architecture.mmd
+├── results.md
+├── docs/
+│   ├── cost-control.md
+│   └── demo-checklist.md
+├── eval/
+│   ├── questions.json
+│   ├── run_agent.py
+│   ├── run_baseline.py
+│   ├── analyze_baseline.py
+│   ├── build_blind_eval.py
+│   ├── rate_blind.py
+│   ├── QUALITY_RUBRIC.md
+│   └── summarize.py
+├── src/
+│   └── my_agent/
+│       ├── state.py
+│       ├── planner.py
+│       ├── researcher.py
+│       ├── reflector.py
+│       ├── writer.py
+│       ├── verifier.py
+│       ├── models.py
+│       ├── graph.py
+│       └── run.py
+└── tests/
+    └── test_core.py
+```
 
 ## Credits
 
@@ -290,4 +637,4 @@ Original project:
 
 `agents/01-web-research-agent`
 
-The implementation also draws on LangGraph, LangChain, Tavily, Gemini, Streamlit, and optional LangSmith tracing.
+The implementation uses LangGraph, LangChain, Tavily, Gemini, Streamlit, Ollama, Pydantic, and optional LangSmith tracing.

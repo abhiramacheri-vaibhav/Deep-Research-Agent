@@ -1,0 +1,152 @@
+[
+  {
+    "blind_id": "finance-01-1",
+    "question_id": "finance-01",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "finance-01-2",
+    "question_id": "finance-01",
+    "system": "agent"
+  },
+  {
+    "blind_id": "finance-02-1",
+    "question_id": "finance-02",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "finance-02-2",
+    "question_id": "finance-02",
+    "system": "agent"
+  },
+  {
+    "blind_id": "finance-03-1",
+    "question_id": "finance-03",
+    "system": "agent"
+  },
+  {
+    "blind_id": "finance-03-2",
+    "question_id": "finance-03",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "finance-04-1",
+    "question_id": "finance-04",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "finance-04-2",
+    "question_id": "finance-04",
+    "system": "agent"
+  },
+  {
+    "blind_id": "finance-05-1",
+    "question_id": "finance-05",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "finance-05-2",
+    "question_id": "finance-05",
+    "system": "agent"
+  },
+  {
+    "blind_id": "software-01-1",
+    "question_id": "software-01",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "software-01-2",
+    "question_id": "software-01",
+    "system": "agent"
+  },
+  {
+    "blind_id": "software-02-1",
+    "question_id": "software-02",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "software-02-2",
+    "question_id": "software-02",
+    "system": "agent"
+  },
+  {
+    "blind_id": "software-03-1",
+    "question_id": "software-03",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "software-03-2",
+    "question_id": "software-03",
+    "system": "agent"
+  },
+  {
+    "blind_id": "software-04-1",
+    "question_id": "software-04",
+    "system": "agent"
+  },
+  {
+    "blind_id": "software-04-2",
+    "question_id": "software-04",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "software-05-1",
+    "question_id": "software-05",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "software-05-2",
+    "question_id": "software-05",
+    "system": "agent"
+  },
+  {
+    "blind_id": "healthcare-01-1",
+    "question_id": "healthcare-01",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "healthcare-01-2",
+    "question_id": "healthcare-01",
+    "system": "agent"
+  },
+  {
+    "blind_id": "healthcare-02-1",
+    "question_id": "healthcare-02",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "healthcare-02-2",
+    "question_id": "healthcare-02",
+    "system": "agent"
+  },
+  {
+    "blind_id": "healthcare-03-1",
+    "question_id": "healthcare-03",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "healthcare-03-2",
+    "question_id": "healthcare-03",
+    "system": "agent"
+  },
+  {
+    "blind_id": "healthcare-04-1",
+    "question_id": "healthcare-04",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "healthcare-04-2",
+    "question_id": "healthcare-04",
+    "system": "agent"
+  },
+  {
+    "blind_id": "healthcare-05-1",
+    "question_id": "healthcare-05",
+    "system": "baseline"
+  },
+  {
+    "blind_id": "healthcare-05-2",
+    "question_id": "healthcare-05",
+    "system": "agent"
+  }
+]

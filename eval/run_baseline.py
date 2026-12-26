@@ -1,7 +1,13 @@
 import json
+import os
 import subprocess
 import time
 from pathlib import Path
+
+from dotenv import load_dotenv
+
+
+load_dotenv()
 
 
 ROOT = Path(__file__).resolve().parent
@@ -9,25 +15,72 @@ QUESTIONS_FILE = ROOT / "questions.json"
 OUTPUT_DIR = ROOT / "results" / "baseline"
 RESULTS_FILE = ROOT / "baseline_results.json"
 
-BASELINE_DIR = Path(
-    "/Users/vaibhav/Vaibhav's Projects/"
-    "Agentic AI Projects/500-AI-Agents-Projects/"
-    "agents/01-web-research-agent"
-)
 
-BASELINE_PYTHON = BASELINE_DIR / ".venv" / "bin" / "python"
-BASELINE_AGENT = BASELINE_DIR / "agent.py"
+BASELINE_DIR_ENV = os.getenv("BASELINE_AGENT_DIR")
+
+if BASELINE_DIR_ENV:
+    BASELINE_DIR = Path(
+        BASELINE_DIR_ENV
+    ).expanduser().resolve()
+else:
+    BASELINE_DIR = None
+
+
+def baseline_paths() -> tuple[Path, Path]:
+    """
+    Return the Python executable and agent.py path for the
+    separately cloned baseline project.
+    """
+    if BASELINE_DIR is None:
+        raise RuntimeError(
+            "BASELINE_AGENT_DIR is not configured. "
+            "Set it to the local path of "
+            "500-AI-Agents-Projects/agents/"
+            "01-web-research-agent."
+        )
+
+    if not BASELINE_DIR.exists():
+        raise RuntimeError(
+            "Baseline directory does not exist: "
+            f"{BASELINE_DIR}"
+        )
+
+    python_path = (
+        BASELINE_DIR
+        / ".venv"
+        / "bin"
+        / "python"
+    )
+
+    agent_path = BASELINE_DIR / "agent.py"
+
+    if not python_path.exists():
+        raise RuntimeError(
+            "Baseline virtual environment was not found at "
+            f"{python_path}. Follow the baseline setup "
+            "instructions before running this evaluation."
+        )
+
+    if not agent_path.exists():
+        raise RuntimeError(
+            "Baseline agent.py was not found at "
+            f"{agent_path}."
+        )
+
+    return python_path, agent_path
 
 
 def run_question(item: dict) -> dict:
+    baseline_python, baseline_agent = baseline_paths()
+
     print(f"\n[{item['id']}] {item['question']}")
 
     start = time.perf_counter()
 
     process = subprocess.run(
         [
-            str(BASELINE_PYTHON),
-            str(BASELINE_AGENT),
+            str(baseline_python),
+            str(baseline_agent),
             "--query",
             item["question"],
         ],
@@ -47,7 +100,11 @@ def run_question(item: dict) -> dict:
 
     output = process.stdout
 
-    output_path = OUTPUT_DIR / f"{item['id']}.txt"
+    output_path = (
+        OUTPUT_DIR
+        / f"{item['id']}.txt"
+    )
+
     output_path.write_text(
         output,
         encoding="utf-8",
@@ -60,22 +117,33 @@ def run_question(item: dict) -> dict:
         "domain": item["domain"],
         "question": item["question"],
         "latency_seconds": round(latency, 2),
-        "output_file": str(output_path),
+        "output_file": str(output_path.relative_to(ROOT.parent)),
     }
 
 
 def main() -> None:
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    OUTPUT_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    # Validate the baseline configuration before beginning
+    # the evaluation loop.
+    baseline_paths()
 
     questions = json.loads(
-        QUESTIONS_FILE.read_text(encoding="utf-8")
+        QUESTIONS_FILE.read_text(
+            encoding="utf-8"
+        )
     )
 
     existing = []
 
     if RESULTS_FILE.exists():
         existing = json.loads(
-            RESULTS_FILE.read_text(encoding="utf-8")
+            RESULTS_FILE.read_text(
+                encoding="utf-8"
+            )
         )
 
     completed_ids = {
@@ -97,8 +165,13 @@ def main() -> None:
             record = run_question(item)
             results.append(record)
 
+            # Save after every successful question so the
+            # evaluation can resume without repeating calls.
             RESULTS_FILE.write_text(
-                json.dumps(results, indent=2),
+                json.dumps(
+                    results,
+                    indent=2,
+                ),
                 encoding="utf-8",
             )
 
@@ -108,12 +181,13 @@ def main() -> None:
                 f"{type(exc).__name__}: {exc}"
             )
 
-            # Stop after the first quota/error condition rather
-            # than repeatedly consuming failed requests.
+            # Stop after the first quota or execution error
+            # rather than repeatedly consuming failed calls.
             break
 
     print(
-        f"\nCompleted {len(results)}/{len(questions)} "
+        f"\nCompleted {len(results)}/"
+        f"{len(questions)} "
         "baseline evaluations."
     )
 

@@ -1,7 +1,7 @@
 [project]
 name = "day-01-deep-research"
 version = "0.1.0"
-description = "Day 01 - Deep Research Agent"
+description = "Citation-verified deep research agent with parallel search, reflection, and LangGraph"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
