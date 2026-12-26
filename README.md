@@ -210,8 +210,8 @@ The headline benchmark uses the same hosted Gemini configuration throughout. Oll
 ### Setup
 
 ```bash
-git clone <repository-url>
-cd <repository-directory>
+git clone https://github.com/abhiramacheri-vaibhav/Deep-Research-Agent.git
+cd Deep-Research-Agent
 
 cp .env.example .env
 uv sync
@@ -282,11 +282,7 @@ Install and start Ollama separately, then confirm the configured model exists:
 ollama list
 ```
 
-The current local configuration uses:
-
-```text
-llama3.2:latest
-```
+The current local configuration uses `llama3.2:latest`.
 
 The local model is intentionally separate from the primary Gemini benchmark.
 
@@ -514,11 +510,7 @@ Run:
 uv run pytest -q
 ```
 
-Current result:
-
-```text
-10 passed
-```
+Current result: `10 passed`.
 
 ## Cost Control
 
