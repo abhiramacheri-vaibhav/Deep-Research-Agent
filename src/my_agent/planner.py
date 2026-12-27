@@ -5,6 +5,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel, Field
 
 from my_agent.state import ResearchState
+from my_agent.retry import with_exponential_backoff
 
 load_dotenv()
 
@@ -39,7 +40,9 @@ Rules:
 5. Return only the requested structured output.
 """
 
-    plan = structured_model.invoke(prompt)
+    plan = with_exponential_backoff(
+        lambda: structured_model.invoke(prompt)
+    )
 
     if not 3 <= len(plan.sub_questions) <= 5:
         raise ValueError("Planner must return between 3 and 5 sub-questions.")

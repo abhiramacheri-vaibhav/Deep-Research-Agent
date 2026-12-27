@@ -11,6 +11,13 @@ class Finding(BaseModel):
     snippet: str
 
 
+class SupportCheckRecord(BaseModel):
+    sentence: str
+    evidence: str
+    supported: bool
+    reason: str
+
+
 class ResearchState(TypedDict):
     question: str
     sub_questions: list[str]
@@ -22,4 +29,5 @@ class ResearchState(TypedDict):
     verification_errors: list[str]
     citation_coverage: float
     support_rate: float
+    support_checks: list[SupportCheckRecord]
     rewrite_count: int

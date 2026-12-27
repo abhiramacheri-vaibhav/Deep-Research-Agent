@@ -16,6 +16,7 @@ def initial_state(question: str) -> dict:
         "verification_errors": [],
         "citation_coverage": 0.0,
         "support_rate": 0.0,
+        "support_checks": [],
         "rewrite_count": 0,
     }
 

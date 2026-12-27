@@ -5,7 +5,11 @@ from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel
 
-from my_agent.state import ResearchState
+from my_agent.state import (
+    ResearchState,
+    SupportCheckRecord,
+)
+from my_agent.retry import with_exponential_backoff
 
 load_dotenv()
 
@@ -84,6 +88,7 @@ def verify_report(state: ResearchState) -> dict:
     ).with_structured_output(SupportCheck)
 
     checks = []
+    support_checks = []
 
     for sentence in cited_sentences:
         numbers = [
@@ -105,22 +110,33 @@ def verify_report(state: ResearchState) -> dict:
 
         evidence = "\n".join(snippets)
 
-        check = model.invoke(
-            f"""
-Sentence:
-{sentence}
+        check = with_exponential_backoff(
+            lambda: model.invoke(
+                f"""
+    Sentence:
+    {sentence}
 
-Evidence:
-{evidence}
+    Evidence:
+    {evidence}
 
-Does the supplied evidence support the factual claim in the sentence?
+    Does the supplied evidence support the factual claim in the sentence?
 
-Return supported=true only when the evidence genuinely supports it.
-Do not infer facts that are absent from the evidence.
-"""
+    Return supported=true only when the evidence genuinely supports it.
+    Do not infer facts that are absent from the evidence.
+    """
+            )
         )
 
         checks.append(check.supported)
+
+        support_checks.append(
+            SupportCheckRecord(
+                sentence=sentence,
+                evidence=evidence,
+                supported=check.supported,
+                reason=check.reason,
+            )
+        )
 
         if not check.supported:
             errors.append(
@@ -137,5 +153,6 @@ Do not infer facts that are absent from the evidence.
         "verification_errors": errors,
         "citation_coverage": citation_coverage,
         "support_rate": support_rate,
+        "support_checks": support_checks,
         "verdict": "pass" if not errors else "fail",
     }

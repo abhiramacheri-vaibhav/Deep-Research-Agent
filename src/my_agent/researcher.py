@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from tavily import TavilyClient
 
 from my_agent.state import Finding
+from my_agent.retry import with_exponential_backoff
 
 load_dotenv()
 
@@ -52,9 +53,11 @@ def research(state: dict) -> dict:
     sub_question = state["sub_question"]
 
     tavily = TavilyClient(api_key=os.environ["TAVILY_API_KEY"])
-    response = tavily.search(
-        query=sub_question,
-        max_results=5,
+    response = with_exponential_backoff(
+        lambda: tavily.search(
+            query=sub_question,
+            max_results=5,
+        )
     )
 
     results = _filter_results(response.get("results", []))
@@ -94,7 +97,9 @@ Rules:
 {source_text}
 """
 
-    extracted = model.invoke(prompt)
+    extracted = with_exponential_backoff(
+        lambda: model.invoke(prompt)
+    )
 
     allowed_urls = {result["url"] for result in results}
 

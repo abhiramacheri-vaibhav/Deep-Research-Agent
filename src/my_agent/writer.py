@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from my_agent.state import ResearchState
+from my_agent.retry import with_exponential_backoff
 
 load_dotenv()
 
@@ -101,7 +102,9 @@ Sources:
 {rewrite_feedback}
 """
 
-    response = model.invoke(prompt)
+    response = with_exponential_backoff(
+        lambda: model.invoke(prompt)
+    )
 
     if isinstance(response.content, str):
         report = response.content.strip()

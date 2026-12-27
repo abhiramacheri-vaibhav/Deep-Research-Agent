@@ -5,6 +5,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel, Field
 
 from my_agent.state import ResearchState
+from my_agent.retry import with_exponential_backoff
 
 load_dotenv()
 
@@ -49,7 +50,9 @@ Rules:
 - Set done=true when the remaining gaps are minor.
 """
 
-    reflection = model.invoke(prompt)
+    reflection = with_exponential_backoff(
+        lambda: model.invoke(prompt)
+    )
 
     return {
         "sub_questions": reflection.gaps[:3],

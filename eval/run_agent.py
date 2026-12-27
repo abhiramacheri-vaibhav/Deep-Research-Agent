@@ -50,6 +50,10 @@ def run_question(item: dict) -> dict:
         "sources": len(result["sources"]),
         "citation_coverage": result["citation_coverage"],
         "support_rate": result["support_rate"],
+        "support_checks": [
+            check.model_dump()
+            for check in result.get("support_checks", [])
+        ],
         "rewrite_count": result["rewrite_count"],
         "verdict": result["verdict"],
         "output_file": str(output_path.relative_to(ROOT.parent)),

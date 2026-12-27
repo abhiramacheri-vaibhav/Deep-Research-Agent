@@ -1,0 +1,185 @@
+{
+  "target_pairs": 20,
+  "pairs": [
+    {
+      "pair_id": "pair-01",
+      "question_id": "finance-01",
+      "sentence": "# How Mid-Size Banks Use AI Agents in Fraud Operations\n\n## Executive Summary\n\nMid-size financial institutions are adopting agentic AI and automated workflows to streamline fraud operations, reduce costs, and accelerate case resolution [1] [2] [3].",
+      "evidence": "A mid-size bank processing 500,000 transactions daily can now deploy agentic fraud investigation at scale for under $15,000/month in inference costs [...] A LangGraph-based agent receives a fraud alert and autonomously executes a 12-step investigation playbook: enriches the alert with 30-day transaction history, velocity pattern analysis, device fingerprint lookup, geolocation anomaly check, merchant category risk scoring, network graph traversal (related accounts), and drafts a complete case file with a confidence-scored recommendation.\nWhen a fraud alert fires, investigation teams traditionally spend hours gathering evidence manually. AI agents automate this: they pull relevant transaction histories, map entity relationships, retrieve case precedents, and present a structured investigation summary \u2014 reducing analyst workload by up to 70%.\nFor a mid-market FI, this workflow automation typically recovers 3-5 hours of analyst time per complex case, which adds up to a measurable headcount equivalent across a full year of operations.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly states that mid-size financial institutions are adopting agentic AI and automated workflows to streamline fraud operations, reduce costs, and accelerate case resolution, which directly supports the sentence.",
+      "human_supported": false
+    },
+    {
+      "pair_id": "pair-02",
+      "question_id": "finance-01",
+      "sentence": "For instance, a mid-size bank processing 500,000 transactions daily can deploy agentic fraud investigations at scale for under $15,000 per month in inference costs [1].",
+      "evidence": "A mid-size bank processing 500,000 transactions daily can now deploy agentic fraud investigation at scale for under $15,000/month in inference costs [...] A LangGraph-based agent receives a fraud alert and autonomously executes a 12-step investigation playbook: enriches the alert with 30-day transaction history, velocity pattern analysis, device fingerprint lookup, geolocation anomaly check, merchant category risk scoring, network graph traversal (related accounts), and drafts a complete case file with a confidence-scored recommendation.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly states that a mid-size bank processing 500,000 transactions daily can deploy agentic fraud investigation at scale for under $15,000/month in inference costs, directly matching the claim.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-03",
+      "question_id": "finance-01",
+      "sentence": "These autonomous agents process alerts, gather historical evidence, evaluate entity relationships, and draft case files, cutting analyst workloads by up to 70% and saving 3 to 5 hours per complex case [1] [2] [3].",
+      "evidence": "A mid-size bank processing 500,000 transactions daily can now deploy agentic fraud investigation at scale for under $15,000/month in inference costs [...] A LangGraph-based agent receives a fraud alert and autonomously executes a 12-step investigation playbook: enriches the alert with 30-day transaction history, velocity pattern analysis, device fingerprint lookup, geolocation anomaly check, merchant category risk scoring, network graph traversal (related accounts), and drafts a complete case file with a confidence-scored recommendation.\nWhen a fraud alert fires, investigation teams traditionally spend hours gathering evidence manually. AI agents automate this: they pull relevant transaction histories, map entity relationships, retrieve case precedents, and present a structured investigation summary \u2014 reducing analyst workload by up to 70%.\nFor a mid-market FI, this workflow automation typically recovers 3-5 hours of analyst time per complex case, which adds up to a measurable headcount equivalent across a full year of operations.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly states that these agents process alerts, gather historical evidence, evaluate entity relationships, and draft case files, while cutting analyst workloads by up to 70% and saving 3 to 5 hours per complex case.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-04",
+      "question_id": "finance-01",
+      "sentence": "Banks implementing agentic AI achieve an average 2.3x return on investment within 13 months [7].",
+      "evidence": "The return on investment (ROI) is no longer theoretical; banks are seeing an average 2.3x return within 13 months of deployment.\nIn 2024, a manual Anti-Money Laundering (AML) investigation cost a bank roughly $45. By 2026, the use of agentic \u201cdigital factories\u201d has dropped that cost to less than $0.20 per alert.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly states that banks are seeing an average 2.3x return within 13 months of deployment, which directly supports the claim in the sentence.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-05",
+      "question_id": "finance-01",
+      "sentence": "However, deployment presents technical and regulatory challenges [5].",
+      "evidence": "Challenge: Model drift and adversarial adaptation: Fraud rings probe AI systems just as they probed rule engines. Agents need continuous retraining pipelines, not set-and-forget deployment.\nChallenge: Regulatory explainability requirements: Adverse action notices, SR 11\u20137 model risk management, and emerging AI governance frameworks require decisions to be explainable. Black-box scores don\u2019t satisfy this.\nChallenge: Data fragmentation across legacy systems: Agents that can\u2019t access core banking data in real time are severely limited. Most banks have 15- 30-year-old core systems with batch, not streaming, interfaces.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly outlines technical challenges like model drift and data fragmentation, as well as regulatory challenges like explainability requirements, directly supporting the sentence that deployment presents technical and regulatory challenges.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-06",
+      "question_id": "finance-02",
+      "sentence": "# Generative AI in Anti-Money Laundering Investigations\n\n## Executive Summary\nFinancial institutions are integrating generative artificial intelligence (AI) into anti-money laundering (AML) processes to improve transaction analysis and compliance efficiency [1] [2].",
+      "evidence": "While Generative AI tools are not built specifically for Anti-Money Laundering, they can enhance these processes by analyzing transaction patterns to detect suspicious activities. [...] GenAI can sift through millions of transactions in seconds, identifying patterns and potential layering\nModern AML programmes use GenAI for real-time screening, dynamic risk scoring, and smarter case prioritisation, adapting quickly to new typologies and regional risk patterns across APAC, MEA, and LATAM.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly confirms that financial institutions are integrating generative AI into anti-money laundering processes to improve transaction analysis and case prioritisation.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-07",
+      "question_id": "finance-02",
+      "sentence": "Generative AI aids compliance programs through real-time screening, dynamic risk scoring, automated preliminary research, and suspicious activity report (SAR) narrative generation [1] [2] [3] [4].",
+      "evidence": "While Generative AI tools are not built specifically for Anti-Money Laundering, they can enhance these processes by analyzing transaction patterns to detect suspicious activities. [...] GenAI can sift through millions of transactions in seconds, identifying patterns and potential layering\nModern AML programmes use GenAI for real-time screening, dynamic risk scoring, and smarter case prioritisation, adapting quickly to new typologies and regional risk patterns across APAC, MEA, and LATAM.\nAutomated preliminary investigation: The system conducts initial research, gathering relevant information from internal systems, open-source intelligence, and adverse media sources, presenting investigators with comprehensive case summaries rather than raw alerts.\nThe findings indicate that Generative AI can reduce the time to draft a SAR by approximately 70% and improve narrative completeness scores by an average of 25%.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly confirms that Generative AI is used for real-time screening, dynamic risk scoring, automated preliminary investigation/research, and drafting Suspicious Activity Reports (SAR narratives).",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-08",
+      "question_id": "finance-02",
+      "sentence": "By analyzing millions of transactions in seconds and gathering intelligence across internal systems and open-source media, generative AI reduces manual research and cuts SAR narrative drafting time by approximately 70% [1] [3] [4].",
+      "evidence": "While Generative AI tools are not built specifically for Anti-Money Laundering, they can enhance these processes by analyzing transaction patterns to detect suspicious activities. [...] GenAI can sift through millions of transactions in seconds, identifying patterns and potential layering\nAutomated preliminary investigation: The system conducts initial research, gathering relevant information from internal systems, open-source intelligence, and adverse media sources, presenting investigators with comprehensive case summaries rather than raw alerts.\nThe findings indicate that Generative AI can reduce the time to draft a SAR by approximately 70% and improve narrative completeness scores by an average of 25%.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly confirms that Generative AI can sift through millions of transactions in seconds, gather information from internal systems and open-source media for investigations, and reduce the time to draft a SAR by approximately 70%.",
+      "human_supported": false
+    },
+    {
+      "pair_id": "pair-09",
+      "question_id": "finance-02",
+      "sentence": "However, generative AI introduces operational and regulatory risks [10] [11] [12].",
+      "evidence": "Unlike traditional analytical models, large language models can generate responses that appear professional and technically sound while containing factual errors or fabricated information.\nFor financial institutions, reliance on AI-generated content or decisions that later turn out to be false \u2013 i.e., transaction analysis, articulation of suspicion of money laundering, or terrorist financing \u2013 could easily lead to legal repercussions and regulatory censures.\nunique challenges related to the use of genAI and agentic AI\" including a \"lack of explainability, data privacy and data poisoning issues, cybersecurity threats, and validation challenges.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly discusses how generative AI introduces operational and regulatory risks, such as legal repercussions and regulatory censures for financial institutions relying on false AI-generated content, lack of explainability, data privacy issues, and validation challenges.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-10",
+      "question_id": "finance-02",
+      "sentence": "Large language models can hallucinate false information, creating legal exposure and regulatory penalties if relied upon for money laundering determinations [10] [11].",
+      "evidence": "Unlike traditional analytical models, large language models can generate responses that appear professional and technically sound while containing factual errors or fabricated information.\nFor financial institutions, reliance on AI-generated content or decisions that later turn out to be false \u2013 i.e., transaction analysis, articulation of suspicion of money laundering, or terrorist financing \u2013 could easily lead to legal repercussions and regulatory censures.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly states that large language models can generate factual errors or fabricated information, and that reliance on such AI-generated content for transaction analysis or articulation of suspicion of money laundering could lead to legal repercussions and regulatory censures, matching the sentence's claim.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-11",
+      "question_id": "finance-03",
+      "sentence": "# Benefits and Risks of AI-Powered Credit Decision Systems in Banking\n\n## Executive Summary\n\nAI-powered credit decision systems offer substantial operational improvements for banks, including lower processing costs and faster underwriting turnaround times [1] [2].",
+      "evidence": "According to ScienceSoft analysis, AI lending platforms enable up to 25 times faster loan processing compared to traditional methods, while reducing operational costs by 20-70%.\nManual underwriting for personal loans costs $150-300 per application when factoring in analyst time, management review, and quality control. AI decisioning systems handle standard applications for under $5 while delivering decisions in minutes rather than days.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly confirms that AI-powered credit decision systems offer lower processing costs (reducing operational costs by 20-70% and handling applications for under $5 compared to $150-300) and faster underwriting turnaround times (delivering decisions in minutes rather than days, and processing up to 25 times faster).",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-12",
+      "question_id": "finance-03",
+      "sentence": "Automated credit risk models deliver superior default prediction accuracy compared to traditional scorecards and bureau-only evaluations [10] [12].",
+      "evidence": "AI credit risk assessment delivers15\u201325% better default prediction accuracy compared to traditional bureau-only models.\nInstitutions using advanced analytics report 15-25% lower non-performing loan ratios compared to peers relying on legacy models. AI models consistently outperform traditional scorecards by 10-20 percentage points in default prediction accuracy.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly states that AI credit risk assessment and models deliver 15-25% better default prediction accuracy compared to traditional bureau-only models and outperform traditional scorecards, which directly supports the claim in the sentence.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-13",
+      "question_id": "finance-03",
+      "sentence": "Additionally, these systems expand credit access by increasing loan approval rates for thin-file and underrepresented applicants [4] [5] [6].",
+      "evidence": "Thin-file applicants (fewer than 5 tradelines) | 31% | 52% | +21 pp\nRecent studies indicate that AI-powered credit scoring can reduce default rates by up to 20% while increasing approval rates for previously underrepresented groups by 15% .\nOur synthesis reveals that well-designed ML-based credit scoring systems can increase approval rates for underserved populations by 20\u201345 percentage points while simultaneously reducing default rates",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly states that ML-based credit scoring systems can increase approval rates for underserved or underrepresented populations by 20 to 45 percentage points, which directly supports the sentence claiming these systems expand credit access by increasing loan approval rates for thin-file and underrepresented applicants.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-14",
+      "question_id": "finance-03",
+      "sentence": "However, financial institutions encounter significant regulatory, legal, and technical risks [7] [13] [16].",
+      "evidence": "Artificial intelligence and machine learning models are used in: Credit underwriting Pricing optimization Fraud detection Loan servicing automation is under heightened review. Regulators are examining: Disparate impact risks Algorithmic bias Training data governance Explainability frameworks Adverse action notice accuracy\nWhen major financial institutions face biased loan approval algorithms, they don't just harm individuals\u2014they face regulatory fines averaging $18.5 million per case while losing $23 million in revenue from reduced lending.\nKPMG\u2019s 2026 Banking Technology Survey identified integration with existing systems as a leading obstacle to AI deployment.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly mentions that financial institutions face regulatory risks (such as regulatory fines regarding biased algorithms) and technical risks (such as integration with existing systems as an obstacle to AI deployment), which directly supports the claim that financial institutions encounter significant regulatory, legal, and technical risks.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-15",
+      "question_id": "finance-03",
+      "sentence": "Algorithmic bias driven by proxy variables can trigger statutory non-compliance penalties, legal liability, and substantial regulatory fines [8] [13] [14] [15].",
+      "evidence": "Disparate impact liability doesn't require intent, or even a protected-class input. This is the point most underwriting teams underestimate. [...] Regulators including the CFPB have made clear that AI credit models are subject to disparate impact analysis even when the model never explicitly uses race, gender, or other protected characteristics as an input. The risk is proxy variables \u2014 features correlated with a protected class (zip code, certain spending patterns, device type) that let a model reconstruct discriminatory outcomes indirectly.\nWhen major financial institutions face biased loan approval algorithms, they don't just harm individuals\u2014they face regulatory fines averaging $18.5 million per case while losing $23 million in revenue from reduced lending.\nEU AI Act (2026) | Mandatory bias audits, transparency reports, and human oversight for high-risk AI (credit scoring) | EU-based lenders and fintechs | Fines up to \u20ac35M or 7% of global revenue\nColorado Comprehensive AI Risk Law (ACTIVE / ENFORCING 2026) ... Penalties: Up to $20,000 per violation (consumer protection penalty structure)",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly supports the claim by stating that proxy variables can lead to biased algorithms which result in regulatory fines, statutory non-compliance, and legal liability, citing specific fines and regulatory frameworks like the EU AI Act and CFPB oversight.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-16",
+      "question_id": "finance-04",
+      "sentence": "# How AI Agents Are Transforming Financial Compliance and Regulatory Reporting Workflows\n\n## Executive Summary\nArtificial intelligence (AI) agents are altering financial compliance and regulatory reporting workflows by automating operational tasks, pre-processing investigative alerts, and monitoring regulatory changes across global jurisdictions [1] [2] [4].",
+      "evidence": "That means an AI agent can read a flagged transaction, pull the customer's KYC file, check related accounts, review prior alerts, summarize the pattern in plain language, and prepare a case packet for the analyst, all before a human opens the alert.\nReporting automation: Generating Suspicious Activity Reports, Currency Transaction Reports, and regulatory filings with pre-populated data and narrative summaries\nAt the heart of agentic AI for compliance lies the Regulatory Intelligence Agent - an autonomous system that continuously monitors, interprets, and analyzes regulatory changes across global jurisdictions. [...] Cross-Jurisdictional Mapping: As businesses operate across multiple regions, the agent automatically maps overlapping and conflicting requirements between jurisdictions, identifying the most stringent standards that ensure global compliance.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly confirms that AI agents are transforming financial compliance and regulatory reporting workflows by automating tasks, pre-processing alerts, and monitoring regulatory changes across global jurisdictions.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-17",
+      "question_id": "finance-04",
+      "sentence": "Financial institutions deploying these autonomous systems report improvements in operational metrics, including lowered compliance costs and reduced investigation processing times [14] [16].",
+      "evidence": "Financial institutions deploying these agents report false positives cut by up to 70%, investigation time reduced by 40 to 60%, and compliance costs lowered by nearly 30%.\nKey findings indicate that agentic AI reduced average settlement time by 63.6%, lowered per-transaction costs by 55.6%, and cut compliance processing time by 67.4% relative to 2025 baselines.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly states that financial institutions deploying these systems report lowered compliance costs and reduced investigation processing times, which directly supports the claims made in the sentence.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-18",
+      "question_id": "finance-04",
+      "sentence": "Automated transaction monitoring platforms utilize AI algorithms to evaluate datasets in real-time to identify potential money laundering [3].",
+      "evidence": "Automated transaction monitoring systems leverage AI algorithms to analyze vast datasets in real-time. These systems flag suspicious activities based on predefined criteria and machine learning insights, significantly speeding up the identification of potential money laundering activities.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly states that automated transaction monitoring systems leverage AI algorithms to analyze vast datasets in real-time and flag potential money laundering activities, which fully supports the factual claim in the sentence.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-19",
+      "question_id": "finance-04",
+      "sentence": "Additionally, autonomous regulatory intelligence agents monitor updates across jurisdictions to map overlapping compliance requirements [4].",
+      "evidence": "At the heart of agentic AI for compliance lies the Regulatory Intelligence Agent - an autonomous system that continuously monitors, interprets, and analyzes regulatory changes across global jurisdictions. [...] Cross-Jurisdictional Mapping: As businesses operate across multiple regions, the agent automatically maps overlapping and conflicting requirements between jurisdictions, identifying the most stringent standards that ensure global compliance.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly states that the Regulatory Intelligence Agent is an autonomous system that continuously monitors regulatory changes across global jurisdictions and performs cross-jurisdictional mapping of overlapping and conflicting requirements, which directly supports the claim.",
+      "human_supported": true
+    },
+    {
+      "pair_id": "pair-20",
+      "question_id": "finance-04",
+      "sentence": "However, the deployment of agentic AI introduces security and operational risks, including model drift, prompt injection attacks, and excessive system privileges [7] [9].",
+      "evidence": "A single unauthorized transaction, model drift that changes lending decisions, or an agent compromised through prompt injection can expose your institution to regulatory enforcement, financial loss, and reputational damage.\nA single unauthorized transaction, model drift that changes lending decisions, or an agent compromised through prompt injection can expose your institution to regulatory enforcement, financial loss, and reputational damage.\nAcross these engagements, the same patterns repeatedly emerge: agents with excessive privileges, signing workflows that trust an agent's stated intent instead of the decoded transaction, and approval processes that become ineffective under operational volume.",
+      "verifier_supported": true,
+      "verifier_reason": "The evidence explicitly mentions model drift, prompt injection attacks, and agents with excessive privileges, which directly supports the claims made in the sentence.",
+      "human_supported": true
+    }
+  ]
+}

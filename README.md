@@ -13,17 +13,39 @@ The baseline and improved agent were evaluated on the same 15 research questions
 | Blind human quality rating | 2.80 / 5 | **3.93 / 5** | **+1.13 points** |
 | Average sources per report | 5.00 | **14.67** | **+193.4%** |
 | Reports with inline numbered citations | 0 / 15 | **15 / 15** | **+15 reports** |
-| Verifier-recorded citation coverage | Not measured | **100.0%** | N/A |
+| Factual-sentence citation coverage | Not measured | **95.8% (547 / 571)** | N/A |
 | Sampled citation support rate | N/A | **98.7%** | N/A |
+| Verifier-human calibration agreement | N/A | **90.0% (18 / 20)** | N/A |
 | Average latency | **4.06 s** | 92.10 s | +88.04 s |
 
 The improved agent achieved a **3.93/5 blind human quality rating versus 2.80/5 for the baseline**, an absolute improvement of 1.13 points and approximately 40.4% relative to the baseline score.
 
-It also consulted nearly 3× as many sources and provided inline numbered citations in every evaluated report.
+It also consulted nearly 3× as many sources and produced inline numbered citations in every evaluated report. Using the stricter factual-sentence methodology, **547 of 571 factual sentences contained at least one citation, for 95.8% citation coverage**.
 
-The additional research and verification increase latency substantially. The improved agent averaged 92.10 seconds per report compared with 4.06 seconds for the single-search baseline.
+The citation-support verifier achieved a **98.7% sampled support rate** across the benchmark. In a separate 20-pair manual calibration, its judgments agreed with independent human labels on **18 of 20 pairs (90.0%)**.
 
-Full methodology and measured results are documented in [`results.md`](results.md).
+The additional research and verification increase automated latency substantially. The improved agent averaged 92.10 seconds per report compared with 4.06 seconds for the single-search baseline.
+
+### Production Sample
+
+A separate three-question production sample, with one question each from finance, software engineering, and healthcare, measured manual research time, agent execution time, token usage, and estimated model cost.
+
+| Metric | Result |
+|---|---:|
+| Average manual time to brief | **65.0 min** |
+| Average agent time to brief | **1.42 min (85.48 s)** |
+| Time reduction | **97.8%** |
+| Speedup | **~45.6×** |
+| Average Gemini input tokens | **14,661** |
+| Average Gemini output tokens | **13,468** |
+| Average Gemini tokens per report | **28,130** |
+| Estimated paid-tier Gemini model cost | **~$0.053 / report** |
+
+The manual comparison used the same three research questions as the production sample. Manual research averaged 65.0 minutes per brief, while the agent averaged 1.42 minutes, saving approximately **63.6 minutes per report**.
+
+Token usage was collected directly from Gemini response metadata through LangChain's usage callback. The estimated **$0.053 per report** represents the paid-tier equivalent model-token cost for the recorded usage. The measured calls themselves used free-tier quota, so their actual Gemini API charge was $0. The estimate excludes Tavily, hosting, storage, networking, and other infrastructure costs.
+
+Full methodology, measurement details, and limitations are documented in [`results.md`](results.md).
 
 ## Demo
 
@@ -168,7 +190,7 @@ The verifier combines deterministic validation with model-based support checks.
 - Retrieve snippets associated with the cited sources
 - Judge whether those snippets support the cited sentence
 
-Across the 15-question benchmark, the improved agent recorded **100.0% citation coverage** and a **98.7% sampled citation support rate**.
+Across the 15-question benchmark, the built-in verifier recorded **100.0% structural/paragraph-level citation coverage** and a **98.7% sampled citation support rate**. The stricter factual-sentence evaluation measured **95.8% citation coverage (547 of 571 factual sentences)**.
 
 Two reports required the single permitted citation-correction rewrite.
 
@@ -327,18 +349,22 @@ Both systems were evaluated on the same 15 questions.
 
 ### Metrics
 
-The evaluation records:
+The evaluation measures:
 
-- Reports containing inline numbered citations
-- Verifier-recorded citation coverage for the improved agent
+- Factual-sentence citation coverage
 - Sampled citation support rate
+- Verifier-human calibration agreement
+- Reports containing inline numbered citations
 - Sources per report
 - End-to-end latency
 - Blind human quality rating
 - Research rounds
 - Citation-correction rewrites
+- Manual time to brief
+- Token usage
+- Estimated paid-tier model cost per report
 
-Token usage and cost per report are intended evaluation metrics but are not reported as measured values until reliable usage telemetry is available.
+The 15-question benchmark measures research quality and reliability against the baseline. A separate three-question production sample measures manual time-to-brief, token usage, and estimated model cost.
 
 ### Final Results
 
@@ -349,15 +375,16 @@ Token usage and cost per report are intended evaluation metrics but are not repo
 | Average latency | **4.06 s** | 92.10 s |
 | Average sources per report | 5.00 | **14.67** |
 | Reports with inline numbered citations | 0 / 15 | **15 / 15** |
-| Verifier-recorded citation coverage | Not measured | **100.0%** |
+| Factual-sentence citation coverage | Not measured | **95.8% (547 / 571)** |
 | Sampled citation support rate | N/A | **98.7%** |
+| Verifier-human calibration agreement | N/A | **90.0% (18 / 20)** |
 | Average research rounds | N/A | 1.8 |
 | Citation-correction rewrites | N/A | 2 total |
 | Broken-citation rate | N/A — no inline citations | Not separately reported |
 
 The improved agent's blind human quality score increased from **2.80/5 to 3.93/5**, an absolute improvement of **1.13 points** and approximately **40.4% relative to the baseline score**.
 
-The improved workflow also consulted an average of **14.67 sources per report**, compared with **5.00** for the baseline, an increase of approximately **193.4%**.
+The improved workflow consulted an average of **14.67 sources per report**, compared with **5.00** for the baseline, an increase of approximately **193.4%**.
 
 ### Citation Evaluation
 
@@ -365,11 +392,19 @@ The baseline produced no inline numbered citations in any of its 15 reports.
 
 Because it generated no inline citations, a baseline broken-citation percentage is not reported. Calling the value 0% would incorrectly imply that citations existed and all were valid.
 
-The improved agent produced inline numbered citations in all 15 reports.
+For the improved agent, citation coverage was measured using the stricter factual-sentence methodology: factual sentences with at least one citation divided by all factual sentences.
 
-Its verifier recorded **100.0% citation coverage** across the benchmark and achieved a **98.7% sampled citation support rate**.
+Across the 15 reports:
 
-The support metric is explicitly a spot-check metric. The verifier samples up to five cited sentences from each report rather than exhaustively judging every factual sentence.
+- Factual sentences: **571**
+- Factual sentences with at least one citation: **547**
+- Factual-sentence citation coverage: **95.8%**
+
+The graph's built-in verifier recorded 100.0% structural/paragraph-level citation coverage during the original benchmark. That internal metric is reported separately and is not used as the headline citation-coverage result.
+
+The verifier also spot-checks up to five cited sentences per report against the fetched evidence. Across the benchmark, the sampled citation support rate was **98.7%**.
+
+To calibrate that automated judge, 20 sentence/evidence pairs were manually labeled without exposing the verifier's decision. The verifier agreed with the human labels on **18 of 20 pairs, or 90.0%**.
 
 ### Blind Quality Evaluation
 
@@ -414,6 +449,33 @@ The improved workflow performs substantially more work:
 - Optional correction rewrite
 
 The workflow is therefore better suited to research tasks where evidence depth and traceability justify additional execution time rather than latency-sensitive conversational queries.
+
+### Production Measurement
+
+A separate three-question production sample used one question from each benchmark domain to measure manual time-to-brief, agent execution time, token usage, and estimated model cost.
+
+| Metric | Result |
+|---|---:|
+| Average manual time to brief | 65.0 min |
+| Average agent time to brief | 1.42 min (85.48 s) |
+| Time reduction | 97.8% |
+| Speedup | ~45.6× |
+| Average input tokens | 14,661 |
+| Average output tokens | 13,468 |
+| Average total tokens | 28,130 |
+| Estimated paid-tier Gemini model cost | ~$0.053 / report |
+
+Manual research times were 90 minutes for the finance question, 45 minutes for the software-engineering question, and 60 minutes for the healthcare question.
+
+The manual average was therefore 65.0 minutes. The agent averaged 85.48 seconds, or approximately 1.42 minutes, on the same three questions. This corresponds to approximately 63.6 minutes saved per brief, a 97.8% time reduction, and a 45.6× speedup.
+
+The manual measurements represent one individual's research workflow and should not be interpreted as a universal analyst benchmark.
+
+Token usage was collected directly from Gemini response metadata using LangChain's `get_usage_metadata_callback()`.
+
+The estimated model cost uses the actual model names reported by the API and the applicable paid-tier Gemini token prices at the time of measurement. The measured calls themselves used free-tier quota, so the actual Gemini API charge was $0.
+
+The ~$0.053 figure estimates Gemini model-token cost only. It excludes Tavily, hosting, storage, networking, and other infrastructure expenses.
 
 ### Research Depth
 
@@ -530,11 +592,13 @@ The project bounds model and search usage through:
 
 See [`docs/cost-control.md`](docs/cost-control.md).
 
-### Cost Measurement Status
+### Cost Measurement
 
-Token and cost-per-report measurements are not currently reported as measured results.
+Token usage is measured directly from Gemini response metadata through LangChain's usage callback rather than LangSmith.
 
-LangSmith tracing is configured, but trace ingestion currently returns HTTP 403. No unverified dollar estimate is presented as a project result.
+Across the three-question production sample, the agent averaged **28,130 Gemini tokens per report** and an estimated **$0.053 paid-tier Gemini model cost per report**.
+
+LangSmith tracing remains optional. Workspace-scoped trace ingestion currently returns HTTP 403, but this no longer blocks token or model-cost measurement.
 
 ## Security Considerations
 
@@ -569,7 +633,7 @@ Current limitations include:
 - `InMemorySaver` is intended for development rather than durable production persistence.
 - Web content remains untrusted input, and prompt-injection defenses can be strengthened further.
 - The benchmark contains 15 questions and should be expanded for long-term regression testing.
-- Reliable token and cost telemetry still needs to be connected.
+- LangSmith workspace-scoped trace ingestion currently returns HTTP 403. Token and model-cost measurements use Gemini response metadata instead.
 - LangSmith trace ingestion currently requires authentication or workspace configuration cleanup.
 - Persisting custom `Finding` objects should be revisited before moving to a durable production checkpointer.
 

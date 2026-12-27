@@ -6,6 +6,7 @@ from my_agent.graph import (
 from my_agent.researcher import _filter_results
 from my_agent.writer import _number_sources
 from my_agent.state import Finding
+from my_agent.retry import with_exponential_backoff
 
 
 def test_filter_results_deduplicates_urls():
@@ -133,3 +134,61 @@ def test_prepare_rewrite_increments_counter():
     assert prepare_rewrite(
         {"rewrite_count": 0}
     ) == {"rewrite_count": 1}
+
+
+def test_backoff_returns_without_retry():
+    calls = {"count": 0}
+
+    def operation():
+        calls["count"] += 1
+        return "ok"
+
+    result = with_exponential_backoff(
+        operation,
+        initial_delay=0,
+    )
+
+    assert result == "ok"
+    assert calls["count"] == 1
+
+
+def test_backoff_retries_rate_limit():
+    calls = {"count": 0}
+
+    def operation():
+        calls["count"] += 1
+
+        if calls["count"] < 3:
+            raise RuntimeError("429 RESOURCE_EXHAUSTED")
+
+        return "ok"
+
+    result = with_exponential_backoff(
+        operation,
+        initial_delay=0,
+    )
+
+    assert result == "ok"
+    assert calls["count"] == 3
+
+
+def test_backoff_does_not_retry_permanent_error():
+    calls = {"count": 0}
+
+    def operation():
+        calls["count"] += 1
+        raise ValueError("Invalid structured output")
+
+    try:
+        with_exponential_backoff(
+            operation,
+            initial_delay=0,
+        )
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(
+            "Permanent error should have propagated."
+        )
+
+    assert calls["count"] == 1
