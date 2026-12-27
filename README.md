@@ -491,7 +491,7 @@ The evaluation exposed a clear quality-versus-latency trade-off.
 
 The baseline was fast, averaging 4.06 seconds per report, but none of its 15 reports contained inline numbered citations. Its blind human quality rating averaged 2.80/5.
 
-The improved agent averaged 92.10 seconds per report because it performs planning, parallel research, reflection, synthesis, and citation verification. In return, it consulted 14.67 sources per report on average, produced inline numbered citations in all 15 reports, recorded 100.0% verifier citation coverage, reached a 98.7% sampled citation support rate, and scored 3.93/5 in blind human evaluation.
+The improved agent averaged 92.10 seconds per report because it performs planning, parallel research, reflection, synthesis, and citation verification. In return, it consulted 14.67 sources per report on average, produced inline numbered citations in all 15 reports, achieved 95.8% factual-sentence citation coverage, reached a 98.7% sampled citation support rate, and scored 3.93/5 in blind human evaluation.
 
 Two improved-agent reports required the verifier's single permitted rewrite. This shows that verification can catch citation-support issues that the initial synthesis step does not always avoid.
 
