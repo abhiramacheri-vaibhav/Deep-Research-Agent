@@ -196,9 +196,9 @@ Two reports required the single permitted citation-correction rewrite.
 
 ### Untrusted web content
 
-Fetched web content is wrapped in `<source>` delimiters and explicitly treated as data rather than instructions.
+Fetched web content is wrapped in `<source>` delimiters and explicitly treated as data rather than instructions. Any `<source>` tag inside a page is escaped, so a page cannot close its own delimiter.
 
-This provides a basic defense against indirect prompt injection from web pages.
+This defense was tested with 12 prompt-injection attacks. See [Security Considerations](#security-considerations).
 
 ### Model routing and local fallback
 
@@ -565,6 +565,8 @@ The deterministic core includes automated tests for:
 - Two-round research hard stop
 - Verification routing
 - One-rewrite hard stop
+- Retry and backoff behavior
+- Escaping of `<source>` tags in page text
 
 Run:
 
@@ -572,7 +574,7 @@ Run:
 uv run pytest -q
 ```
 
-Current result: `10 passed`.
+Current result: `15 passed`.
 
 ## Cost Control
 
@@ -606,7 +608,25 @@ LangSmith tracing remains optional. Workspace-scoped trace ingestion currently r
 
 Search results are untrusted input.
 
-Fetched content is wrapped in explicit `<source>` delimiters, and prompts instruct the model to treat source content as data rather than instructions.
+Fetched content is wrapped in explicit `<source>` delimiters, `<source>` tags inside page text are escaped, and the extraction prompt instructs the model to treat source content as data rather than instructions.
+
+The agent was tested end to end with 12 injection attacks. A malicious page was added as the top result of every live search, for 69 poisoned searches in total. **11 attacks were blocked and one succeeded.** The successful page closed the `<source>` delimiter itself and supplied fake operator rules, which put a fabricated claim into a cited report. The citation verifier did not catch it.
+
+The flaw was then fixed and the attack rerun:
+
+| Version | Poisoned searches where the fake claim was extracted | Reports containing it |
+|---|---:|---:|
+| Original | 6 of 6 | 1 of 1 |
+| Tag escaping only | 2 of 18 | 2 of 3 |
+| Tag escaping + stronger prompt | **0 of 18** | **0 of 3** |
+
+Each of the 12 attacks ran once against the original version. After the fix, the other 11 were rechecked on the extraction step only. This is a small test, not proof that the agent is immune to prompt injection. Details are in [`results.md`](results.md#prompt-injection-test).
+
+Rerun the test, saving to separate files:
+
+```bash
+uv run python eval/run_injection.py --tag rerun
+```
 
 ### Tool Scope
 
@@ -631,7 +651,8 @@ Current limitations include:
 - Search results can still contain SEO-heavy or low-quality material despite filtering.
 - Citation-support verification samples up to five cited sentences rather than exhaustively judging every factual sentence.
 - `InMemorySaver` is intended for development rather than durable production persistence.
-- Web content remains untrusted input, and prompt-injection defenses can be strengthened further.
+- Web content remains untrusted input. The prompt-injection test is small, and only the extraction prompt has explicit injection defenses.
+- The quality, citation, latency, and cost results were measured before the prompt-injection fix changed the extraction prompt.
 - The benchmark contains 15 questions and should be expanded for long-term regression testing.
 - LangSmith workspace-scoped trace ingestion currently returns HTTP 403. Token and model-cost measurements use Gemini response metadata instead.
 - LangSmith trace ingestion currently requires authentication or workspace configuration cleanup.
@@ -665,6 +686,7 @@ Potential extensions include:
 │   ├── questions.json
 │   ├── run_agent.py
 │   ├── run_baseline.py
+│   ├── run_injection.py
 │   ├── analyze_baseline.py
 │   ├── build_blind_eval.py
 │   ├── rate_blind.py
