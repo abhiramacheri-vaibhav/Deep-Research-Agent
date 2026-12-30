@@ -60,8 +60,6 @@ The Streamlit application provides:
 - An expandable source list
 - Markdown download
 
-A 60–90 second demo video or GIF will show the complete workflow from research question to verified report.
-
 ## Architecture
 
 ```mermaid
